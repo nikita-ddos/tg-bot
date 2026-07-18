@@ -1,0 +1,71 @@
+# paste this in routes.py to add basic bot functionality
+def get_main_reply_keyboard():
+    keyboard = ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="Помощь")],
+            [KeyboardButton(text="Имбо шортс"), KeyboardButton(text="О боте")],
+            []
+        ],
+        resize_keyboard=True
+    )
+    
+    return keyboard
+
+
+def get_main_inline_keyboard():
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="Открыть шортс(для ленивых)", url="https://www.youtube.com/shorts/t_tM_X6oHoA")],
+            [InlineKeyboardButton(text="Тот кто мне помогал в создании этого бота", url="https://itproger.com/course/telegram-aiogram")],
+            [InlineKeyboardButton(text="Подробнее", callback_data="info_more")]
+        ]
+    )
+
+    return keyboard
+
+@router.callback_query(lambda c: c.data == "info_more")
+async def procces_more_info(callback):
+    await callback.message.answer(
+        "Вот более подробная информация\nЭтот бот был создан для "
+    )
+    await callback.answer()
+
+
+@router.message(Command("start"))
+async def start(message: Message):
+    await message.answer(
+        "Привет, я <b>простой</b> бот\n\nНапиши <b>/help</b> для помощи",
+        parse_mode="HTML")
+
+
+@router.message(Command("help"))
+@router.message(F.text == "Помощь")
+async def help(message: Message):
+    await message.answer(
+        "Команды:\n<b>/start</b> - запустить бот\n<b>/help</b> - список комманд\n<b>/about</b> - про меня(бота)",
+        parse_mode="HTML",
+        reply_markup=get_main_reply_keyboard())
+
+
+@router.message(Command("about"))
+@router.message(F.text == "О боте")
+async def about(message: Message):
+    await message.answer(
+        f"Это команда про бота.\nТвое имя: <b>{message.from_user.first_name}</b>",
+        parse_mode="HTML",
+        reply_markup=get_main_inline_keyboard())
+
+@router.message(F.text == "Имбо шортс")
+async def shorts_null_ragebait(message: Message):
+    await message.answer(
+        f"вот твой имбо <a href='https://www.youtube.com/shorts/t_tM_X6oHoA'>шортс</a>",
+        parse_mode="HTML"
+    )
+
+
+@router.message() # ВСЕГДА ОСТАВЛЯТЬ САМЫМ ПОСЛЕДНИМ ОБРАБОТЧИКОМ
+async def none_mess(message: Message):
+    await message.answer(
+        "Похоже, вы потерялись, вот команды бота:\n<b>/start</b> - запустить бота\n<b>/help</b> - список комманд\n<b>/about</b> - про меня(бота)",
+        parse_mode="HTML",
+        reply_markup=get_main_reply_keyboard())
